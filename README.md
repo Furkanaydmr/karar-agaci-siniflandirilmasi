@@ -1,5 +1,7 @@
 # Banka Pazarlama Kampanyası Başarı Tahmini — Karar Ağacı Sınıflandırma (Decision Tree Classification)
 
+> 🌐 **Canlı Web Sitesi & Karar Ağacı Simülatörü:** [https://kanade-stack.github.io/karar-agaci-siniflandirilmasi/](https://kanade-stack.github.io/karar-agaci-siniflandirilmasi/)
+
 Bu proje, **UCI Machine Learning Repository** üzerinde yayınlanan gerçek dünya **Bank Marketing (`bank-additional-full.csv`)** veri setini kullanarak, bir bankanın telefonla doğrudan pazarlama kampanyasında müşterinin **vadeli mevduat hesabına abone olup olmayacağını (`yes` / `no`)** tahmin eden uçtan uca bir **Karar Ağacı Sınıflandırma (`DecisionTreeClassifier`)** uygulamasıdır.
 
 ---
@@ -112,6 +114,12 @@ Karar-Ağacı-Projesi/
 │   ├── 07_feature_importance.png         # En önemli 15 özellik
 │   ├── 08_decision_tree_structure.png    # Optimize edilmiş karar ağacı (ilk 3 seviye)
 │   └── metrics_summary.json              # Hesaplanan tüm metriklerin JSON özeti
+├── assets/
+│   ├── app.js                            # Canlı karar ağacı simülatörü ve etkileşimli UI
+│   ├── model_data.js                     # Eğitilmiş karar ağacının birebir JSON/JS aktarımı
+│   └── styles.css                        # Açık/Koyu temalı modern arayüz stilleri
+├── index.html                            # GitHub Pages uyumlu proje web sitesi
+├── .nojekyll                             # GitHub Pages statik dosya sunum ayarı
 ├── decision_tree_project.ipynb           # Tüm çıktıları ve grafikleri gömülü Jupyter Notebook
 ├── decision_tree_project.py              # Tek komutla çalıştırılabilir Python scripti
 ├── requirements.txt                      # Gerekli Python kütüphaneleri
@@ -143,7 +151,16 @@ python decision_tree_project.py
 jupyter notebook decision_tree_project.ipynb
 ```
 
-### 4. Streamlit Web Uygulamasını Çalıştırma
+### 4. Web Sitesi ve Canlı Karar Ağacı Simülatörü
+
+Projenin statik web arayüzünü (`index.html`) doğrudan tarayıcıda açabilir veya GitHub Pages üzerinden yayınlayabilirsiniz:
+
+```bash
+python -m http.server 8000
+# Ardından tarayıcıda http://localhost:8000 adresini açın
+```
+
+### 5. Streamlit Web Uygulamasını Çalıştırma
 
 ```bash
 streamlit run app.py
@@ -151,7 +168,7 @@ streamlit run app.py
 
 Uygulama; Genel Bakış, EDA, model sonuçları, Confusion Matrix, ROC grafikleri ve canlı tahmin sekmelerini içerir.
 
-### 5. Streamlit Cloud'a Yayınlama
+### 6. Streamlit Cloud'a Yayınlama
 
 1. GitHub repository'sini Streamlit Cloud'a bağla.
 2. `main` branch'ini seç.

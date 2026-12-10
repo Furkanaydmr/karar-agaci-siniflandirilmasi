@@ -40,7 +40,7 @@
     poutcome: {
       success: "Başarılı (success)",
       failure: "Başarısız (failure)",
-      nonexistent: "Önceki Kampanya Yok (nonexistent)",
+      nonexistent: "Önceki Yok (nonexistent)",
     },
     contact: {
       cellular: "Cep Telefonu (cellular)",

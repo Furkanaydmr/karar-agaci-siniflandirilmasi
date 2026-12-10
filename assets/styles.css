@@ -1170,8 +1170,8 @@ label code,
 
 .gauge-wrap {
   position: relative;
-  width: 176px;
-  height: 176px;
+  width: 192px;
+  height: 192px;
   margin: 0.2rem auto 0;
 }
 
@@ -1208,11 +1208,13 @@ label code,
 }
 
 .gauge-caption {
-  font-size: 0.74rem;
+  font-size: 0.66rem;
   font-weight: 700;
   color: var(--text-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  line-height: 1.25;
+  max-width: 112px;
 }
 
 .gauge-center strong {
