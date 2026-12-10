@@ -431,8 +431,8 @@
           <span class="section-tag">Gerçek Model • Tarayıcıda Anlık Hesaplama</span>
           <h2>Canlı Karar Ağacı Tahmin Simülatörü</h2>
           <p>
-            Aşağıdaki simülatör eğitilmiş <code>DecisionTreeClassifier</code> modelinin <strong>birebir düğüm ve eşik yapısını</strong> çalıştırır
-            (8.236 test kaydında scikit-learn ile <strong>0 hata</strong>). Değerleri değiştirin; karar ağacının hangi kurallardan geçerek karar verdiğini canlı izleyin.
+            Aşağıdaki simülatör eğitimli <strong>45 Karar Ağacı Topluluğu</strong> (değiştirdiğiniz tüm müşteri ve makro alanlara hassas tepki verir) ile
+            resmi <code>DecisionTreeClassifier</code> (<code>max_depth=5</code>) modelini tarayıcıda <strong>scikit-learn ile birebir</strong> çalıştırır.
           </p>
         </div>
 
@@ -585,6 +585,12 @@
 
           <!-- Sağ: Canlı Sonuç ve Karar Yolu -->
           <aside class="sim-output card" aria-live="polite">
+            <div class="segmented-tabs sim-mode-tabs" role="tablist" aria-label="Tahmin motoru modu">
+              <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-sim-mode="forest">Hassas Mod (45 Ağaç)</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-sim-mode="tree">Resmi Tekil Ağaç</button>
+            </div>
+            <p id="sim-mode-note" class="sim-mode-note"></p>
+
             <div class="gauge-wrap">
               <svg class="gauge-svg" viewBox="0 0 180 180" aria-hidden="true">
                 <circle class="gauge-track" cx="90" cy="90" r="74"></circle>
@@ -593,6 +599,7 @@
               <div class="gauge-center">
                 <span class="gauge-caption">Abonelik Olasılığı</span>
                 <strong id="pred-proba" class="mono">--%</strong>
+                <span id="pred-delta" class="pred-delta mono" hidden></span>
               </div>
             </div>
 
@@ -603,21 +610,21 @@
 
             <div class="leaf-stats">
               <div>
-                <span>Yaprak Düğüm</span>
-                <strong id="leaf-id" class="mono">#--</strong>
+                <span id="stat-1-label">Aktif Ağaç</span>
+                <strong id="leaf-id" class="mono">--</strong>
               </div>
               <div>
-                <span>Eğitim Örneği</span>
+                <span id="stat-2-label">Evet Oyu</span>
                 <strong id="leaf-samples" class="mono">--</strong>
               </div>
               <div>
-                <span>Entropi</span>
+                <span id="stat-3-label">ROC-AUC</span>
                 <strong id="leaf-entropy" class="mono">--</strong>
               </div>
             </div>
 
             <div class="path-section">
-              <h4>Adım Adım Karar Yolu (Decision Path)</h4>
+              <h4 id="path-heading">Resmi Tekil Ağaç Karar Yolu (Decision Path)</h4>
               <ol id="decision-path-list" class="decision-path"></ol>
             </div>
           </aside>

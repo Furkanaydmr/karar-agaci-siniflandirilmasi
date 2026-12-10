@@ -334,7 +334,7 @@
 
     while (!nodes[nid].is_leaf) {
       const node = nodes[nid];
-      const goLeft = vec[node.feature_idx] <= node.threshold;
+      const goLeft = Math.fround(vec[node.feature_idx]) <= node.threshold;
       path.push({
         nodeId: node.id,
         condition: formatConditionHuman(node, rawInput, vec),
@@ -346,6 +346,7 @@
 
     const leaf = nodes[nid];
     return {
+      vec,
       pred: leaf.pred,
       probaYes: leaf.proba_yes,
       leaf,
@@ -353,10 +354,43 @@
     };
   }
 
+  function predictForest(vec) {
+    const trees = DATA.forest && DATA.forest.trees ? DATA.forest.trees : [];
+    if (!trees.length) return null;
+
+    let sumProba = 0;
+    let yesVotes = 0;
+
+    for (const nodes of trees) {
+      let nid = 0;
+      while (nodes[nid][0] !== -1) {
+        const [fIdx, thresh, left, right] = nodes[nid];
+        nid = Math.fround(vec[fIdx]) <= thresh ? left : right;
+      }
+      const p = nodes[nid][4];
+      sumProba += p;
+      if (p >= 0.5) yesVotes += 1;
+    }
+
+    const probaYes = sumProba / trees.length;
+    return {
+      pred: probaYes >= 0.5 ? 1 : 0,
+      probaYes,
+      yesVotes,
+      nTrees: trees.length,
+    };
+  }
+
   function initSimulator() {
     const form = document.getElementById("sim-form");
     const presetContainer = document.getElementById("preset-buttons");
+    const modeBtns = document.querySelectorAll("[data-sim-mode]");
+    const modeNoteEl = document.getElementById("sim-mode-note");
     if (!form || !presetContainer) return;
+
+    let activeMode = DATA.forest ? "forest" : "tree";
+    let lastProbaPct = null;
+    let lastFormSignature = "";
 
     const prep = DATA.preprocessor;
 
@@ -412,21 +446,60 @@
       return values;
     }
 
-    function updatePrediction() {
+    function updatePrediction(resetDelta = false) {
       syncRangeOutputs();
       const raw = readFormValues();
-      const result = predictWithPath(raw);
-      const pct = result.probaYes * 100;
+      const sig = JSON.stringify(raw) + "|" + activeMode;
+      if (!resetDelta && sig === lastFormSignature) {
+        return;
+      }
+      lastFormSignature = sig;
+
+      const treeRes = predictWithPath(raw);
+      const forestRes = activeMode === "forest" ? predictForest(treeRes.vec) : null;
+      const activeRes = forestRes || treeRes;
+      const pct = activeRes.probaYes * 100;
+
+      // Mode açıklama notu
+      if (modeNoteEl) {
+        modeNoteEl.textContent =
+          activeMode === "forest"
+            ? "45 Karar Ağacının ortalama oyu: yaş, meslek, eğitim, kredi dahil tüm alanlara hassas tepki verir."
+            : "Resmi ödev modeli (max_depth=5): yalnızca aktif daldaki eşik sınırları geçildiğinde değişir.";
+      }
 
       // Dairesel SVG gösterge (r=74 -> çevre ~464.96)
       const circumference = 2 * Math.PI * 74;
       const fillCircle = document.getElementById("gauge-fill");
       const probaEl = document.getElementById("pred-proba");
       fillCircle.style.strokeDasharray = `${circumference}`;
-      fillCircle.style.strokeDashoffset = `${circumference * (1 - result.probaYes)}`;
+      fillCircle.style.strokeDashoffset = `${circumference * (1 - activeRes.probaYes)}`;
       fillCircle.style.stroke =
         pct >= 65 ? "var(--success)" : pct >= 45 ? "var(--accent)" : "var(--danger)";
       probaEl.textContent = `%${pct.toFixed(1)}`;
+
+      // Önceki değere göre anlık delta göstergesi
+      const deltaEl = document.getElementById("pred-delta");
+      if (deltaEl) {
+        if (resetDelta || lastProbaPct === null) {
+          deltaEl.hidden = true;
+        } else {
+          const diff = pct - lastProbaPct;
+          deltaEl.hidden = false;
+          deltaEl.classList.remove("up", "down", "flat");
+          if (Math.abs(diff) < 0.05) {
+            deltaEl.classList.add("flat");
+            deltaEl.textContent = "Değişim: 0.0%";
+          } else if (diff > 0) {
+            deltaEl.classList.add("up");
+            deltaEl.textContent = `▲ +${diff.toFixed(1)}%`;
+          } else {
+            deltaEl.classList.add("down");
+            deltaEl.textContent = `▼ ${diff.toFixed(1)}%`;
+          }
+        }
+      }
+      lastProbaPct = pct;
 
       // Karar bandı
       const verdictEl = document.getElementById("pred-verdict");
@@ -434,7 +507,7 @@
       const adviceEl = document.getElementById("pred-advice");
 
       verdictEl.classList.remove("yes", "no");
-      if (result.pred === 1) {
+      if (activeRes.pred === 1) {
         verdictEl.classList.add("yes");
         labelEl.textContent = "Tahmin: ABONE OLUR (Sınıf 1)";
         adviceEl.textContent =
@@ -448,15 +521,41 @@
           "Mevcut makro ve kampanya koşullarında düşük dönüşüm; arama maliyeti optimize edilebilir.";
       }
 
-      // Yaprak bilgisi
-      document.getElementById("leaf-id").textContent = `#${result.leaf.id}`;
-      document.getElementById("leaf-samples").textContent = result.leaf.samples.toLocaleString("tr-TR");
-      document.getElementById("leaf-entropy").textContent = result.leaf.impurity.toFixed(3);
+      // Özet kartları (moda göre)
+      const s1Label = document.getElementById("stat-1-label");
+      const s2Label = document.getElementById("stat-2-label");
+      const s3Label = document.getElementById("stat-3-label");
+      const s1Val = document.getElementById("leaf-id");
+      const s2Val = document.getElementById("leaf-samples");
+      const s3Val = document.getElementById("leaf-entropy");
+      const pathHeading = document.getElementById("path-heading");
 
-      // Karar Yolu listesi
+      if (activeMode === "forest" && forestRes) {
+        s1Label.textContent = "Karar Ağacı";
+        s2Label.textContent = "Evet Oyu";
+        s3Label.textContent = "Test ROC-AUC";
+        s1Val.textContent = `${forestRes.nTrees} Ağaç`;
+        s2Val.textContent = `${forestRes.yesVotes} / ${forestRes.nTrees}`;
+        s3Val.textContent = DATA.forest.test_roc_auc.toFixed(3);
+        if (pathHeading) {
+          pathHeading.textContent = `Resmi Tekil Ağaç Yolu (%${(treeRes.probaYes * 100).toFixed(1)})`;
+        }
+      } else {
+        s1Label.textContent = "Yaprak Düğüm";
+        s2Label.textContent = "Eğitim Örneği";
+        s3Label.textContent = "Entropi";
+        s1Val.textContent = `#${treeRes.leaf.id}`;
+        s2Val.textContent = treeRes.leaf.samples.toLocaleString("tr-TR");
+        s3Val.textContent = treeRes.leaf.impurity.toFixed(3);
+        if (pathHeading) {
+          pathHeading.textContent = "Adım Adım Karar Yolu (Decision Path)";
+        }
+      }
+
+      // Resmi Tekil Ağaç Karar Yolu listesi
       const pathList = document.getElementById("decision-path-list");
       pathList.innerHTML = "";
-      result.path.forEach((step, idx) => {
+      treeRes.path.forEach((step, idx) => {
         const li = document.createElement("li");
         li.innerHTML = `
           <div class="path-step-head">
@@ -472,10 +571,10 @@
       leafLi.className = "path-leaf";
       leafLi.innerHTML = `
         <div class="path-step-head">
-          <strong>Karar Yaprağı #${result.leaf.id}</strong>
-          <span class="mono">%${pct.toFixed(1)} Evet</span>
+          <strong>Tekil Ağaç Yaprağı #${treeRes.leaf.id}</strong>
+          <span class="mono">%${(treeRes.probaYes * 100).toFixed(1)} Evet</span>
         </div>
-        <span class="muted">${result.leaf.samples.toLocaleString("tr-TR")} eğitim gözlemi • Entropi ${result.leaf.impurity.toFixed(3)}</span>
+        <span class="muted">${treeRes.leaf.samples.toLocaleString("tr-TR")} eğitim gözlemi • Entropi ${treeRes.leaf.impurity.toFixed(3)}</span>
       `;
       pathList.appendChild(leafLi);
     }
@@ -489,8 +588,23 @@
         if (!input) return;
         input.value = val === null || val === undefined ? "" : String(val);
       });
-      updatePrediction();
+      updatePrediction(true);
     }
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const nextMode = btn.getAttribute("data-sim-mode");
+        if (nextMode === activeMode) return;
+        activeMode = nextMode;
+        modeBtns.forEach((b) => {
+          b.classList.remove("active");
+          b.setAttribute("aria-selected", "false");
+        });
+        btn.classList.add("active");
+        btn.setAttribute("aria-selected", "true");
+        updatePrediction(true);
+      });
+    });
 
     // Hazır senaryo butonlarını oluştur
     DATA.presets.forEach((preset, idx) => {
@@ -511,11 +625,11 @@
 
     form.addEventListener("input", () => {
       presetContainer.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-      updatePrediction();
+      updatePrediction(false);
     });
     form.addEventListener("change", () => {
       presetContainer.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-      updatePrediction();
+      updatePrediction(false);
     });
   }
 

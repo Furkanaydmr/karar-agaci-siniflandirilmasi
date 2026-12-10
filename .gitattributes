@@ -1,7 +1,6 @@
-# GitHub Linguist dil istatistiklerinde ana programlama dili olarak Python'un
-# one cikmasi icin gomulu grafik iceren notebook ve statik web arayuzunu haric tutar.
-# (Dosyalarin kendisi aynen calismaya ve GitHub Pages'te yayinlanmaya devam eder.)
-*.ipynb linguist-detectable=false
-*.html linguist-detectable=false
-*.css linguist-detectable=false
-*.js linguist-detectable=false
+# GitHub Linguist: gomulu PNG grafikleri iceren notebook'u ve statik web
+# arayuzunu dil yuzdesi hesabindan cikarir; ana dil olarak Python gosterilir.
+*.ipynb linguist-documentation linguist-detectable=false
+*.html linguist-vendored linguist-detectable=false
+*.css linguist-vendored linguist-detectable=false
+*.js linguist-vendored linguist-detectable=false

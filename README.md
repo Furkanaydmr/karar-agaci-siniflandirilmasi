@@ -120,8 +120,10 @@ Karar-Ağacı-Projesi/
 │   └── styles.css                        # Açık/Koyu temalı modern arayüz stilleri
 ├── index.html                            # GitHub Pages uyumlu proje web sitesi
 ├── .nojekyll                             # GitHub Pages statik dosya sunum ayarı
+├── .gitattributes                        # GitHub dil çubuğunu Python odaklı ayarlar
 ├── decision_tree_project.ipynb           # Tüm çıktıları ve grafikleri gömülü Jupyter Notebook
 ├── decision_tree_project.py              # Tek komutla çalıştırılabilir Python scripti
+├── export_web_model.py                   # Eğitilmiş modelleri web simülatörüne aktarır
 ├── requirements.txt                      # Gerekli Python kütüphaneleri
 ├── .gitignore
 └── README.md
@@ -153,9 +155,12 @@ jupyter notebook decision_tree_project.ipynb
 
 ### 4. Web Sitesi ve Canlı Karar Ağacı Simülatörü
 
-Projenin statik web arayüzünü (`index.html`) doğrudan tarayıcıda açabilir veya GitHub Pages üzerinden yayınlayabilirsiniz:
+Web arayüzünde iki canlı tahmin modu bulunur:
+- **Hassas Mod (45 Karar Ağacı):** Değiştirilen yaş, meslek, eğitim, kredi ve arama sayısı dahil tüm özelliklere hassas yüzdelik tepki verir (`ROC-AUC: 0.8083`).
+- **Resmi Tekil Ağaç (`max_depth=5`):** Projenin ana `DecisionTreeClassifier` modelinin kesin yaprak kurallarını ve karar yolunu gösterir (`ROC-AUC: 0.7920`).
 
 ```bash
+python export_web_model.py   # İsteğe bağlı: web model verisini yeniden üretir
 python -m http.server 8000
 # Ardından tarayıcıda http://localhost:8000 adresini açın
 ```
