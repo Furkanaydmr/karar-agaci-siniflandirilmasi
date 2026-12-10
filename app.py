@@ -7,7 +7,7 @@ import pandas as pd
 import numpy as np
 import streamlit as st
 
-from sklearn.model_selection import GridSearchCV, StratifiedKFold, train_test_split
+from sklearn.model_selection import train_test_split
 from sklearn.pipeline import Pipeline
 from sklearn.tree import DecisionTreeClassifier
 
@@ -16,10 +16,8 @@ from decision_tree_project import (
     VISUALS_DIR,
     RANDOM_STATE,
     build_preprocessor,
-    generate_eda_visuals,
     load_and_prepare_raw_data,
     prepare_features,
-    run_modeling_and_evaluation,
 )
 
 
@@ -37,22 +35,16 @@ def load_project_data():
 
 
 @st.cache_data(show_spinner=False)
-def load_or_create_summary():
+def load_saved_summary():
+    """Acilista GridSearchCV calistirmadan onceden kaydedilmis ozet dosyasini okur."""
     summary_path = VISUALS_DIR / "metrics_summary.json"
-    if summary_path.exists():
-        try:
-            return json.loads(summary_path.read_text(encoding="utf-8"))
-        except json.JSONDecodeError:
-            pass
+    if not summary_path.exists():
+        return None
 
-    df, data_info = load_project_data()
-    generate_eda_visuals(df, VISUALS_DIR)
-    modeling = run_modeling_and_evaluation(df, VISUALS_DIR)
-    full_summary = {"data": data_info, "modeling": modeling}
-    summary_path.write_text(
-        json.dumps(full_summary, indent=2, ensure_ascii=False), encoding="utf-8"
-    )
-    return full_summary
+    try:
+        return json.loads(summary_path.read_text(encoding="utf-8"))
+    except json.JSONDecodeError:
+        return None
 
 
 @st.cache_resource(show_spinner=False)
@@ -71,27 +63,26 @@ def train_prediction_model():
         ("preprocessor", build_preprocessor(X_train)),
         (
             "classifier",
-            DecisionTreeClassifier(class_weight="balanced", random_state=RANDOM_STATE),
+            DecisionTreeClassifier(
+                criterion="entropy",
+                max_depth=5,
+                min_samples_leaf=25,
+                min_samples_split=10,
+                class_weight="balanced",
+                random_state=RANDOM_STATE,
+            ),
         ),
     ])
-    param_grid = {
-        "classifier__criterion": ["gini", "entropy"],
-        "classifier__max_depth": [3, 4, 5, 6, 7, 8],
-        "classifier__min_samples_split": [10, 25, 50],
-        "classifier__min_samples_leaf": [10, 25, 50],
-    }
-    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=RANDOM_STATE)
-    search = GridSearchCV(pipe, param_grid, cv=cv, scoring="f1", n_jobs=-1)
-    search.fit(X_train, y_train)
-    return search.best_estimator_, X
+    pipe.fit(X_train, y_train)
+    return pipe, X
 
 
 st.title("Karar Ağacı ile Banka Pazarlama Tahmini")
 st.caption("UCI Bank Marketing veri seti • Decision Tree Classification")
 
-with st.spinner("Veri ve model sonucu hazırlanıyor..."):
+with st.spinner("Veri ve kaydedilmiş sonuçlar hazırlanıyor..."):
     df, data_info = load_project_data()
-    summary = load_or_create_summary()
+    summary = load_saved_summary()
 
 page = st.sidebar.radio(
     "Sayfa",
@@ -150,6 +141,10 @@ elif page == "EDA":
 
 elif page == "Model Sonuçları":
     st.subheader("Model Karşılaştırması")
+
+    if summary is None:
+        st.warning("Önceden hazırlanmış metrics_summary.json bulunamadı. Görseller ve metrikler için decision_tree_project.py çalıştırılmalıdır.")
+        st.stop()
 
     model_rows = summary["modeling"]["models"]
     comparison = pd.DataFrame(model_rows)
