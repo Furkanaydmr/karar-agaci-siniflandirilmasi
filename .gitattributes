@@ -1,0 +1,7 @@
+# GitHub Linguist dil istatistiklerinde ana programlama dili olarak Python'un
+# one cikmasi icin gomulu grafik iceren notebook ve statik web arayuzunu haric tutar.
+# (Dosyalarin kendisi aynen calismaya ve GitHub Pages'te yayinlanmaya devam eder.)
+*.ipynb linguist-detectable=false
+*.html linguist-detectable=false
+*.css linguist-detectable=false
+*.js linguist-detectable=false
