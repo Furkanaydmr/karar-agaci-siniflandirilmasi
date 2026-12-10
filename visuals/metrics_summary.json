@@ -1,0 +1,134 @@
+{
+  "data": {
+    "raw_rows": 41188,
+    "raw_cols": 21,
+    "duplicates_removed": 12,
+    "clean_rows": 41176,
+    "target_no": 36537,
+    "target_yes": 4639,
+    "target_yes_rate": 0.11266271614532737,
+    "missing_before_pdays": {
+      "default": 8596,
+      "education": 1730,
+      "housing": 990,
+      "loan": 990,
+      "job": 330,
+      "marital": 80
+    }
+  },
+  "modeling": {
+    "split": {
+      "train_rows": 32940,
+      "test_rows": 8236,
+      "feature_count_raw": 20,
+      "feature_count_encoded": 51
+    },
+    "best_params_tuned": {
+      "classifier__criterion": "gini",
+      "classifier__max_depth": 8,
+      "classifier__min_samples_leaf": 30,
+      "classifier__min_samples_split": 10
+    },
+    "best_cv_roc_auc_tuned": 0.7867829192765126,
+    "best_params_balanced": {
+      "classifier__criterion": "entropy",
+      "classifier__max_depth": 5,
+      "classifier__min_samples_leaf": 25,
+      "classifier__min_samples_split": 10
+    },
+    "best_cv_f1_balanced": 0.4790016717495023,
+    "unscaled_test_f1_check": 0.5008912655971479,
+    "models": [
+      {
+        "model": "1. Baseline (Varsayilan)",
+        "train_accuracy": 0.9945962355798421,
+        "test_accuracy": 0.8425206410879067,
+        "train_f1": 0.9754550468836183,
+        "test_precision": 0.3149448345035105,
+        "test_recall": 0.33836206896551724,
+        "test_f1": 0.3262337662337662,
+        "test_f1_weighted": 0.8449695167574562,
+        "test_roc_auc": 0.6257000329114999,
+        "test_pr_auc": 0.18366103478847393,
+        "tree_depth": 34,
+        "n_leaves": 5132
+      },
+      {
+        "model": "2. Tuned (Budanmis)",
+        "train_accuracy": 0.9046144505160899,
+        "test_accuracy": 0.8992229237493929,
+        "train_f1": 0.41139003372049454,
+        "test_precision": 0.6212871287128713,
+        "test_recall": 0.2704741379310345,
+        "test_f1": 0.3768768768768769,
+        "test_f1_weighted": 0.8811443683622596,
+        "test_roc_auc": 0.806750588042391,
+        "test_pr_auc": 0.46797927996756833,
+        "tree_depth": 8,
+        "n_leaves": 88
+      },
+      {
+        "model": "3. Balanced + Tuned (Secilen)",
+        "train_accuracy": 0.8606253794778385,
+        "test_accuracy": 0.8640116561437591,
+        "train_f1": 0.4850252383623107,
+        "test_precision": 0.4270516717325228,
+        "test_recall": 0.6056034482758621,
+        "test_f1": 0.5008912655971479,
+        "test_f1_weighted": 0.873914011466509,
+        "test_roc_auc": 0.7919869344884208,
+        "test_pr_auc": 0.44080199146643545,
+        "tree_depth": 5,
+        "n_leaves": 30
+      }
+    ],
+    "confusion_matrix_balanced": {
+      "tn": 6554,
+      "fp": 754,
+      "fn": 366,
+      "tp": 562
+    },
+    "top_features": [
+      {
+        "feature": "nr.employed",
+        "importance": 0.6841875279628661
+      },
+      {
+        "feature": "cons.conf.idx",
+        "importance": 0.1298693135225056
+      },
+      {
+        "feature": "previously_contacted",
+        "importance": 0.05149801341407872
+      },
+      {
+        "feature": "cons.price.idx",
+        "importance": 0.041043374603107974
+      },
+      {
+        "feature": "euribor3m",
+        "importance": 0.04006147987164571
+      },
+      {
+        "feature": "month_oct",
+        "importance": 0.021812601332067538
+      },
+      {
+        "feature": "education",
+        "importance": 0.009275454098728046
+      },
+      {
+        "feature": "contact_telephone",
+        "importance": 0.006664536940296671
+      },
+      {
+        "feature": "previous",
+        "importance": 0.004514527811591019
+      },
+      {
+        "feature": "marital_single",
+        "importance": 0.0027619605253985046
+      }
+    ]
+  }
+}

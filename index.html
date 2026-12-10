@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="UCI Bank Marketing veri seti üzerinde Karar Ağacı Sınıflandırma (Decision Tree Classification) projesi — EDA, veri sızıntısı önleme, model kıyaslama ve canlı tahmin simülatörü." />
+  <title>Karar Ağacı Sınıflandırma | Banka Pazarlama Kampanyası Tahmini</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Ana içeriğe geç</a>
+
+  <!-- Üst Navigasyon -->
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Ana Sayfa">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="4.5" r="2.5"></circle>
+            <circle cx="6" cy="12.5" r="2.2"></circle>
+            <circle cx="18" cy="12.5" r="2.2"></circle>
+            <circle cx="4" cy="19.5" r="2"></circle>
+            <circle cx="10" cy="19.5" r="2"></circle>
+            <circle cx="18" cy="19.5" r="2"></circle>
+            <path d="M10.5 6.5 7.5 10.5M13.5 6.5l3 4M5.4 14.6 4.5 17.6M6.8 14.5l2.2 3.2M18 14.7v2.8"></path>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <strong>Karar Ağacı Lab</strong>
+          <span>Bank Marketing ML</span>
+        </span>
+      </a>
+
+      <nav class="main-nav" aria-label="Ana gezinme">
+        <a href="#kriterler">Kriterler</a>
+        <a href="#eda">Veri &amp; EDA</a>
+        <a href="#pipeline">Pipeline</a>
+        <a href="#sonuclar">Model Sonuçları</a>
+        <a href="#simulator" class="nav-pill">Canlı Simülatör</a>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="theme-toggle" class="icon-btn" aria-label="Temayı değiştir" title="Açık / Koyu Tema">
+          <svg class="icon-sun" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"></circle>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+          </svg>
+          <svg class="icon-moon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+          </svg>
+        </button>
+        <button type="button" id="menu-toggle" class="icon-btn mobile-only" aria-label="Menüyü aç" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <nav id="mobile-nav" class="mobile-nav" aria-label="Mobil gezinme" hidden>
+      <a href="#kriterler">Kriterler</a>
+      <a href="#eda">Veri &amp; EDA</a>
+      <a href="#pipeline">Pipeline</a>
+      <a href="#sonuclar">Model Sonuçları</a>
+      <a href="#simulator">Canlı Simülatör</a>
+    </nav>
+  </header>
+
+  <main id="main-content">
+    <!-- Hero Bölümü -->
+    <section id="top" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="eyebrow">
+            <span class="pulse-dot" aria-hidden="true"></span>
+            UCI Bank Marketing • Decision Tree Classification
+          </div>
+          <h1>Banka Pazarlama Kampanyasında <span class="accent-text">Vadeli Mevduat</span> Abonelik Tahmini</h1>
+          <p class="hero-lead">
+            <strong>41.176</strong> gerçek müşteri kaydı üzerinde veri sızıntısını (<em>Data Leakage</em>) önleyen
+            <code>Pipeline</code> mimarisi, 5 katlı <code>GridSearchCV</code> budaması ve sınıf dengeleme ile
+            geliştirilmiş uçtan uca <strong>Karar Ağacı Sınıflandırma</strong> çalışması.
+          </p>
+          <div class="hero-cta">
+            <a href="#simulator" class="btn btn-primary">
+              Canlı Karar Ağacını Dene
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M5 12h14M13 5l7 7-7 7"></path>
+              </svg>
+            </a>
+            <a href="#sonuclar" class="btn btn-secondary">Model Metriklerini İncele</a>
+          </div>
+          <div class="hero-meta">
+            <span><strong>Algoritma:</strong> DecisionTreeClassifier (Entropy)</span>
+            <span><strong>Doğrulama:</strong> 5-Fold Stratified CV</span>
+            <span><strong>JS–Scikit Parity:</strong> %100 (8.236 / 8.236)</span>
+          </div>
+        </div>
+
+        <aside class="hero-kpi-board" aria-label="Temel Proje Metrikleri">
+          <div class="kpi-card kpi-featured">
+            <span class="kpi-label">Pozitif Sınıf F1-Skoru (Seçilen Model)</span>
+            <div class="kpi-value-row">
+              <strong class="mono">0.5009</strong>
+              <span class="delta-badge delta-up">+%53.6 Baseline'a göre</span>
+            </div>
+            <p class="kpi-sub">Test Doğruluğu: <strong>%86.40</strong> • Weighted F1: <strong>0.8739</strong></p>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Gerçek Abone Yakalama (Recall)</span>
+            <strong class="mono kpi-num">%60.56</strong>
+            <p class="kpi-sub">Kitlenin yalnızca <strong>%16</strong>'sını arayarak</p>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Test ROC-AUC Skoru</span>
+            <strong class="mono kpi-num">0.7920</strong>
+            <p class="kpi-sub">Baseline'da 0.6257 (+0.166)</p>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Budanmış Ağaç Karmaşıklığı</span>
+            <strong class="mono kpi-num">5 / 30</strong>
+            <p class="kpi-sub">Derinlik / Yaprak (Baseline: 34 / 5.132)</p>
+          </div>
+          <div class="kpi-card">
+            <span class="kpi-label">Temiz Veri Seti</span>
+            <strong class="mono kpi-num">41.176</strong>
+            <p class="kpi-sub">12 tekrar satır &amp; <code>duration</code> temizlendi</p>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 5 Değerlendirme Kriteri -->
+    <section id="kriterler" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Proje Kapsamı</span>
+          <h2>5 Teknik Değerlendirme Kriterine Tam Uyum</h2>
+          <p>Akademik rubriğin her adımı doğrulanabilir kod, grafik ve yorumlarla eksiksiz uygulanmıştır.</p>
+        </div>
+
+        <div class="criteria-grid">
+          <article class="criteria-card">
+            <span class="step-badge mono">01</span>
+            <h3>Özgün Veri Seti &amp; Ön İşleme</h3>
+            <p>UCI Bank Marketing (41.188 kayıt). <code>unknown</code> değerleri gerçek <code>NaN</code> yapıldı; <code>SimpleImputer</code>, <code>OrdinalEncoder</code>, <code>OneHotEncoder</code> ve <code>StandardScaler</code> uygulandı.</p>
+          </article>
+          <article class="criteria-card">
+            <span class="step-badge mono">02</span>
+            <h3>Keşifçi Veri Analizi (EDA)</h3>
+            <p>Boyut, veri tipi, istatistiksel özet, sınıf dengesizliği (<code>%88.7 / %11.3</code>) analizi ve 4 kapsamlı yorumlu grafik ile değişken ilişkileri ortaya kondu.</p>
+          </article>
+          <article class="criteria-card">
+            <span class="step-badge mono">03</span>
+            <h3>Model Eğitimi &amp; Sızıntı Önleme</h3>
+            <p>Hedef sızıntısı yaratan <code>duration</code> çıkarıldı. <code>stratify=y</code> bölme sonrası tüm ön işleme <code>Pipeline</code> içine alındı; <code>GridSearchCV</code> ile budama yapıldı.</p>
+          </article>
+          <article class="criteria-card">
+            <span class="step-badge mono">04</span>
+            <h3>Metrikler &amp; İş Yorumlama</h3>
+            <p>Accuracy, Precision, Recall, F1, ROC-AUC, PR-AUC, Confusion Matrix, Özellik Önemi ve Ağaç Diyagramı ile 3 model karşılaştırılıp iş değerine bağlandı.</p>
+          </article>
+          <article class="criteria-card">
+            <span class="step-badge mono">05</span>
+            <h3>Kod Düzeni &amp; Canlı Sunum</h3>
+            <p>Çalıştırılmış <code>.ipynb</code> notebook, modüler <code>.py</code> scripti, ham CSV, <code>README.md</code>, <code>requirements.txt</code> ve canlı tarayıcı simülatörü tek repoda.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- Veri Seti ve Etkileşimli EDA -->
+    <section id="eda" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Keşifçi Veri Analizi (EDA)</span>
+          <h2>Veri Setinden Öne Çıkan İçgörüler</h2>
+          <p>41.176 müşteri kaydında abonelik oranını en güçlü biçimde ayrıştıran kategorik ve sayısal desenler.</p>
+        </div>
+
+        <!-- Etkileşimli Dönüşüm Oranı Keşif Paneli -->
+        <div class="interactive-panel">
+          <div class="panel-header">
+            <div>
+              <h3>Etkileşimli Abonelik (Dönüşüm) Oranı Analizi</h3>
+              <p class="muted">Genel ortalama abonelik oranı <strong class="mono">%11.27</strong>'dir. Boyut seçerek gerçek verideki grup bazlı oranları inceleyin.</p>
+            </div>
+            <div class="segmented-tabs" role="tablist" aria-label="EDA kategori seçimi">
+              <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-eda-tab="job">Meslek (job)</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-eda-tab="poutcome">Önceki Kampanya</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-eda-tab="contact">İletişim Kanalı</button>
+              <button type="button" class="tab-btn" role="tab" aria-selected="false" data-eda-tab="month">Ay (month)</button>
+            </div>
+          </div>
+          <div id="eda-bar-chart" class="bar-chart-list" aria-live="polite"></div>
+          <p id="eda-insight-note" class="insight-callout"></p>
+        </div>
+
+        <!-- EDA Görsel Galerisi -->
+        <div class="gallery-grid">
+          <figure class="visual-card">
+            <button type="button" class="visual-trigger" data-lightbox-src="visuals/01_target_and_missing.png" data-lightbox-title="Hedef Değişken Dağılımı ve Eksik Veri Oranları" data-lightbox-caption="Hedef sınıfta %88.7 Hayır / %11.3 Evet dengesizliği mevcuttur. 6 sütunda 'unknown' kaynaklı gerçek eksik veri (en yüksek default %20.88) tespit edilmiştir.">
+              <img src="visuals/01_target_and_missing.png" alt="Hedef değişken dağılımı ve eksik veri oranları grafiği" loading="lazy" />
+              <span class="zoom-pill">Büyüt</span>
+            </button>
+            <figcaption>
+              <h4>1. Hedef Dağılımı &amp; Eksik Veriler</h4>
+              <p>8:1 sınıf dengesizliği nedeniyle tek başına Accuracy yerine F1-Score, Recall ve ROC-AUC odaklı değerlendirme gereklidir.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="visual-card">
+            <button type="button" class="visual-trigger" data-lightbox-src="visuals/02_correlation_heatmap.png" data-lightbox-title="Sayısal Değişkenler Korelasyon Isı Haritası" data-lightbox-caption="Makroekonomik göstergeler (emp.var.rate, euribor3m, nr.employed) arasında 0.91–0.97 korelasyon görülür; hedef değişkenle en güçlü ilişki nr.employed (-0.35) ve euribor3m (-0.31) arasındadır.">
+              <img src="visuals/02_correlation_heatmap.png" alt="Sayısal değişkenler korelasyon ısı haritası" loading="lazy" />
+              <span class="zoom-pill">Büyüt</span>
+            </button>
+            <figcaption>
+              <h4>2. Korelasyon Isı Haritası</h4>
+              <p>İstihdam göstergesi (<code>-0.35</code>) ve Euribor 3M faiz oranı (<code>-0.31</code>) hedef değişkenle en güçlü sayısal ilişkiye sahiptir.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="visual-card">
+            <button type="button" class="visual-trigger" data-lightbox-src="visuals/03_numeric_distributions.png" data-lightbox-title="Temel Sayısal Değişkenlerin Hedefe Göre Dağılımı" data-lightbox-caption="25 yaş altı ve 60 yaş üstü gruplarda abonelik yoğunluğu artarken, düşük Euribor (<2) dönemlerinde abonelik belirgin şekilde yükselmektedir.">
+              <img src="visuals/03_numeric_distributions.png" alt="Sayısal değişkenlerin hedef sınıfa göre dağılım grafikleri" loading="lazy" />
+              <span class="zoom-pill">Büyüt</span>
+            </button>
+            <figcaption>
+              <h4>3. Sayısal Dağılımlar &amp; Boxplot</h4>
+              <p>Abonelikler çoğunlukla ilk 1–3 aramada gerçekleşmekte; düşük faiz ve düşük istihdam endeksi dönemlerinde yoğunlaşmaktadır.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="visual-card">
+            <button type="button" class="visual-trigger" data-lightbox-src="visuals/04_categorical_conversion_rates.png" data-lightbox-title="Kategorik Değişkenlere Göre Abonelik Oranları" data-lightbox-caption="Önceki kampanyası başarılı olan müşterilerde %65.1, öğrencilerde %31.4, emeklilerde %25.3 ve cep telefonu kanalında %14.7 dönüşüm sağlanmıştır.">
+              <img src="visuals/04_categorical_conversion_rates.png" alt="Kategorik değişkenlere göre abonelik oranları" loading="lazy" />
+              <span class="zoom-pill">Büyüt</span>
+            </button>
+            <figcaption>
+              <h4>4. Kategorik Dönüşüm Oranları</h4>
+              <p>Cep telefonu aramaları sabit hatta göre ~3 kat, önceki kampanya başarısı ise genel ortalamaya göre ~6 kat daha yüksek dönüşüm sağlar.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- Pipeline ve Veri Sızıntısı Önleme -->
+    <section id="pipeline" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Mühendislik Mimarisi</span>
+          <h2>Veri Sızıntısını (Data Leakage) Önleyen Pipeline</h2>
+          <p>Gerçek üretim ortamına uygun, hem hedef sızıntısını hem ön işleme sızıntısını engelleyen uçtan uca akış.</p>
+        </div>
+
+        <ol class="pipeline-steps">
+          <li class="pipe-node">
+            <span class="pipe-index mono">1</span>
+            <h4>Temizlik &amp; Target Leakage</h4>
+            <p>12 tekrar satır silindi; görüşme bitmeden bilinemeyen <code>duration</code> sütunu çıkarıldı. <code>pdays == 999</code> ayrıştırılıp <code>previously_contacted</code> üretildi.</p>
+          </li>
+          <li class="pipe-node">
+            <span class="pipe-index mono">2</span>
+            <h4>Stratified Split (%80 / %20)</h4>
+            <p>Ön işleme <strong>öncesinde</strong> <code>train_test_split(..., stratify=y)</code> ile 32.940 eğitim ve 8.236 test örneği sınıf oranları korunarak ayrıldı.</p>
+          </li>
+          <li class="pipe-node">
+            <span class="pipe-index mono">3</span>
+            <h4>ColumnTransformer</h4>
+            <p>Yalnızca <code>X_train</code> üzerinde <code>SimpleImputer</code>, <code>StandardScaler</code>, <code>OrdinalEncoder</code> (eğitim sırası) ve <code>OneHotEncoder</code> (51 özellik) öğrenildi.</p>
+          </li>
+          <li class="pipe-node">
+            <span class="pipe-index mono">4</span>
+            <h4>GridSearchCV Budama</h4>
+            <p>5 katlı <code>StratifiedKFold</code> ile <code>criterion</code>, <code>max_depth</code>, <code>min_samples_split</code>, <code>min_samples_leaf</code> ve <code>class_weight="balanced"</code> optimize edildi.</p>
+          </li>
+        </ol>
+
+        <div class="academic-note">
+          <div class="note-icon" aria-hidden="true">i</div>
+          <div>
+            <strong>Ölçeklendirme (Scaling) Akademik Doğrulaması:</strong>
+            Karar ağaçları mesafe değil eşik tabanlı çalıştığı için teorik olarak ölçekten bağımsızdır. Pipeline standardizasyonu adına eklenen
+            <code>StandardScaler</code> ile (Test F1 = <code class="mono">0.5009</code>) ve <code>StandardScaler</code> olmadan (Test F1 = <code class="mono">0.5009</code>)
+            elde edilen skorların birebir eşit olduğu kodda ampirik olarak doğrulanmıştır.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Model Karşılaştırma ve Değerlendirme -->
+    <section id="sonuclar" class="section">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Model Değerlendirme</span>
+          <h2>Overfitting'den Dengeli Genellemeye: 3 Model Karşılaştırması</h2>
+          <p>Budamasız varsayılan ağaçtan, sınıf dengeli ve budanmış en iyi karar ağacına performans sıçraması.</p>
+        </div>
+
+        <div class="table-card">
+          <div class="table-scroll" role="region" aria-label="Model karşılaştırma tablosu" tabindex="0">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Model</th>
+                  <th class="num">Train Acc</th>
+                  <th class="num">Test Acc</th>
+                  <th class="num">Train F1</th>
+                  <th class="num">Precision</th>
+                  <th class="num">Recall</th>
+                  <th class="num">Test F1</th>
+                  <th class="num">ROC-AUC</th>
+                  <th class="num">Derinlik</th>
+                  <th class="num">Yaprak</th>
+                </tr>
+              </thead>
+              <tbody id="model-comparison-body"></tbody>
+            </table>
+          </div>
+          <div class="table-footnote">
+            Seçilen hiperparametreler (<strong>Model 3</strong>):
+            <code>criterion="entropy"</code> • <code>max_depth=5</code> • <code>min_samples_split=10</code> • <code>min_samples_leaf=25</code> • <code>class_weight="balanced"</code>
+          </div>
+        </div>
+
+        <!-- Confusion Matrix & Özellik Önemi Yan Yana -->
+        <div class="results-split">
+          <div class="card">
+            <h3>Confusion Matrix &amp; İş Etkisi (8.236 Test Müşterisi)</h3>
+            <p class="muted">Seçilen <strong>Balanced + Tuned</strong> karar ağacının test setindeki gerçek vs tahmin dağılımı.</p>
+            <div class="cm-grid" aria-label="Confusion Matrix">
+              <div class="cm-corner"></div>
+              <div class="cm-col-head">Tahmin: Hayır (0)</div>
+              <div class="cm-col-head">Tahmin: Evet (1)</div>
+
+              <div class="cm-row-head">Gerçek: Hayır (0)</div>
+              <div class="cm-cell cm-tn">
+                <span class="cm-tag">True Negative</span>
+                <strong class="mono">6.554</strong>
+                <span>%89.7 doğru red</span>
+              </div>
+              <div class="cm-cell cm-fp">
+                <span class="cm-tag">False Positive</span>
+                <strong class="mono">754</strong>
+                <span>%10.3 ekstra arama</span>
+              </div>
+
+              <div class="cm-row-head">Gerçek: Evet (1)</div>
+              <div class="cm-cell cm-fn">
+                <span class="cm-tag">False Negative</span>
+                <strong class="mono">366</strong>
+                <span>%39.4 kaçırılan abone</span>
+              </div>
+              <div class="cm-cell cm-tp">
+                <span class="cm-tag">True Positive</span>
+                <strong class="mono">562</strong>
+                <span>%60.6 yakalanan abone</span>
+              </div>
+            </div>
+            <div class="business-callout">
+              <strong>Pazarlama Verimliliği:</strong> Banka 8.236 kişinin tamamını aramak yerine yalnızca modelin "Evet" dediği
+              <strong>1.316 müşteriyi (%16.0)</strong> arayarak tüm gerçek abonelerin <strong>%60.6'sına (562/928)</strong> ulaşabilir
+              — çağrı maliyetinde <strong>%84 tasarruf</strong>.
+            </div>
+          </div>
+
+          <div class="card">
+            <h3>Özellik Önemi (Feature Importance — İlk 10)</h3>
+            <p class="muted">Karar ağacındaki bölünmelerde en yüksek <em>Entropy</em> bilgi kazancını sağlayan özellikler.</p>
+            <div id="feature-importance-bars" class="fi-list"></div>
+          </div>
+        </div>
+
+        <!-- Model Değerlendirme Grafikleri -->
+        <div class="gallery-grid">
+          <figure class="visual-card">
+            <button type="button" class="visual-trigger" data-lightbox-src="visuals/05_depth_overfitting_curve.png" data-lightbox-title="Ağaç Derinliği vs Aşırı Öğrenme (Overfitting) Analizi" data-lightbox-caption="max_depth 7 üzerine çıktıkça eğitim ROC-AUC skoru 0.88'e tırmanırken test F1 ve test ROC-AUC belirgin biçimde düşmektedir. Seçilen max_depth=5 noktası en dengeli genelleme düzeyidir.">
+              <img src="visuals/05_depth_overfitting_curve.png" alt="Ağaç derinliğine göre F1 ve ROC-AUC doğrulama eğrisi" loading="lazy" />
+              <span class="zoom-pill">Büyüt</span>
+            </button>
+            <figcaption>
+              <h4>5. Overfitting / Derinlik Eğrisi</h4>
+              <p>Derinlik arttıkça eğitim skoru tırmanırken test skorunun düşüşü budamanın neden zorunlu olduğunu gösterir.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="visual-card">
+            <button type="button" class="visual-trigger" data-lightbox-src="visuals/06_confusion_matrix_and_roc.png" data-lightbox-title="Confusion Matrix ve Karşılaştırmalı ROC Eğrisi" data-lightbox-caption="Budama işlemi test ROC-AUC değerini Baseline'daki 0.626'dan 0.792–0.807 bandına taşıyarak ayırt etme gücünü çarpıcı biçimde artırmıştır.">
+              <img src="visuals/06_confusion_matrix_and_roc.png" alt="Confusion Matrix ve ROC eğrisi karşılaştırması" loading="lazy" />
+              <span class="zoom-pill">Büyüt</span>
+            </button>
+            <figcaption>
+              <h4>6. Confusion Matrix &amp; ROC Eğrisi</h4>
+              <p>Budanmış karar ağaçları tüm eşik değerlerinde Baseline modelden açık ara daha yüksek TPR/FPR dengesi sunar.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="visual-card">
+            <button type="button" class="visual-trigger" data-lightbox-src="visuals/07_feature_importance.png" data-lightbox-title="Karar Ağacı Özellik Önemi (İlk 15)" data-lightbox-caption="İstihdam göstergesi (nr.employed %68.4), tüketici güven endeksi (cons.conf.idx %13.0) ve önceki temas bayrağı (previously_contacted %5.1) kararların %86.5'ini belirler.">
+              <img src="visuals/07_feature_importance.png" alt="Özellik önemi yatay çubuk grafiği" loading="lazy" />
+              <span class="zoom-pill">Büyüt</span>
+            </button>
+            <figcaption>
+              <h4>7. Özellik Önemi Sıralaması</h4>
+              <p>Makroekonomik koşullar ve geçmiş kampanya teması, karar ağacının en güçlü ayırıcılarıdır.</p>
+            </figcaption>
+          </figure>
+
+          <figure class="visual-card">
+            <button type="button" class="visual-trigger" data-lightbox-src="visuals/08_decision_tree_structure.png" data-lightbox-title="Optimize Edilmiş Karar Ağacı Yapısı (İlk 3 Seviye)" data-lightbox-caption="Toplam derinliği 5 olan seçilen karar ağacının kök düğümünden itibaren ilk 3 seviyesi (eşik değerleri StandardScaler z-skorudur).">
+              <img src="visuals/08_decision_tree_structure.png" alt="Optimize edilmiş karar ağacı diyagramı" loading="lazy" />
+              <span class="zoom-pill">Büyüt</span>
+            </button>
+            <figcaption>
+              <h4>8. Karar Ağacı Diyagramı</h4>
+              <p>Kök düğümde <code>nr.employed</code> bölünmesiyle başlayan, insan tarafından doğrudan yorumlanabilir kurallar.</p>
+            </figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <!-- CANLI KARAR AĞACI SİMÜLATÖRÜ -->
+    <section id="simulator" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <span class="section-tag">Gerçek Model • Tarayıcıda Anlık Hesaplama</span>
+          <h2>Canlı Karar Ağacı Tahmin Simülatörü</h2>
+          <p>
+            Aşağıdaki simülatör eğitilmiş <code>DecisionTreeClassifier</code> modelinin <strong>birebir düğüm ve eşik yapısını</strong> çalıştırır
+            (8.236 test kaydında scikit-learn ile <strong>0 hata</strong>). Değerleri değiştirin; karar ağacının hangi kurallardan geçerek karar verdiğini canlı izleyin.
+          </p>
+        </div>
+
+        <!-- Hazır Senaryo Butonları -->
+        <div class="preset-strip" id="preset-buttons" role="group" aria-label="Hazır müşteri profilleri"></div>
+
+        <div class="simulator-layout">
+          <!-- Sol: Giriş Formu -->
+          <form id="sim-form" class="sim-form card" novalidate>
+            <div class="form-group-block">
+              <div class="group-title-row">
+                <h3>1. Yüksek Etkili Makroekonomik &amp; Kampanya Değişkenleri</h3>
+                <span class="mini-tag">Ağaçta En Baskın</span>
+              </div>
+
+              <div class="field-grid two-col">
+                <div class="field">
+                  <div class="label-row">
+                    <label for="f-nr-employed">İstihdam Endeksi (<code>nr.employed</code>)</label>
+                    <output id="out-nr-employed" class="mono value-chip" for="f-nr-employed">5008.7</output>
+                  </div>
+                  <input type="range" id="f-nr-employed" name="nr.employed" min="4963.6" max="5228.1" step="0.1" value="5008.7" />
+                  <small>Kök düğüm eşiği: <strong>5087.65</strong> (düşük değer abonelik olasılığını artırır)</small>
+                </div>
+
+                <div class="field">
+                  <div class="label-row">
+                    <label for="f-cons-conf">Tüketici Güven Endeksi (<code>cons.conf.idx</code>)</label>
+                    <output id="out-cons-conf" class="mono value-chip" for="f-cons-conf">-46.2</output>
+                  </div>
+                  <input type="range" id="f-cons-conf" name="cons.conf.idx" min="-50.8" max="-26.9" step="0.1" value="-46.2" />
+                  <small>2. en önemli makro gösterge (aralık: -50.8 ile -26.9)</small>
+                </div>
+
+                <div class="field">
+                  <div class="label-row">
+                    <label for="f-euribor">Euribor 3 Aylık Faiz (<code>euribor3m</code>)</label>
+                    <output id="out-euribor" class="mono value-chip" for="f-euribor">1.250</output>
+                  </div>
+                  <input type="range" id="f-euribor" name="euribor3m" min="0.634" max="5.045" step="0.005" value="1.25" />
+                  <small>Düşük faiz oranlarında vadeli mevduat dönüşümü yükselir</small>
+                </div>
+
+                <div class="field">
+                  <div class="label-row">
+                    <label for="f-cons-price">TÜFE Endeksi (<code>cons.price.idx</code>)</label>
+                    <output id="out-cons-price" class="mono value-chip" for="f-cons-price">92.893</output>
+                  </div>
+                  <input type="range" id="f-cons-price" name="cons.price.idx" min="92.201" max="94.767" step="0.005" value="92.893" />
+                  <small>Aylık tüketici fiyat endeksi</small>
+                </div>
+
+                <div class="field">
+                  <label for="f-prev-contact">Daha Önce Temas Kuruldu mu? (<code>previously_contacted</code>)</label>
+                  <select id="f-prev-contact" name="previously_contacted">
+                    <option value="1">Evet — Daha önce arandı</option>
+                    <option value="0">Hayır — İlk kez aranıyor (pdays=999)</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="f-contact">İletişim Kanalı (<code>contact</code>)</label>
+                  <select id="f-contact" name="contact">
+                    <option value="cellular">Cep Telefonu (cellular)</option>
+                    <option value="telephone">Sabit Hat (telephone)</option>
+                  </select>
+                </div>
+
+                <div class="field">
+                  <label for="f-month">Kampanya Ayı (<code>month</code>)</label>
+                  <select id="f-month" name="month"></select>
+                </div>
+
+                <div class="field">
+                  <label for="f-day">Haftanın Günü (<code>day_of_week</code>)</label>
+                  <select id="f-day" name="day_of_week"></select>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-group-block">
+              <div class="group-title-row">
+                <h3>2. Müşteri Demografisi &amp; Geçmiş Kampanya Bilgileri</h3>
+                <span class="mini-tag">Tüm Özellikler</span>
+              </div>
+
+              <div class="field-grid three-col">
+                <div class="field">
+                  <label for="f-age">Yaş (<code>age</code>)</label>
+                  <input type="number" id="f-age" name="age" min="17" max="98" value="64" />
+                </div>
+
+                <div class="field">
+                  <label for="f-job">Meslek (<code>job</code>)</label>
+                  <select id="f-job" name="job"></select>
+                </div>
+
+                <div class="field">
+                  <label for="f-marital">Medeni Durum (<code>marital</code>)</label>
+                  <select id="f-marital" name="marital"></select>
+                </div>
+
+                <div class="field">
+                  <label for="f-education">Eğitim Düzeyi (<code>education</code>)</label>
+                  <select id="f-education" name="education"></select>
+                </div>
+
+                <div class="field">
+                  <label for="f-poutcome">Önceki Kampanya (<code>poutcome</code>)</label>
+                  <select id="f-poutcome" name="poutcome"></select>
+                </div>
+
+                <div class="field">
+                  <label for="f-campaign">Bu Kampanya Arama (<code>campaign</code>)</label>
+                  <input type="number" id="f-campaign" name="campaign" min="1" max="56" value="1" />
+                </div>
+
+                <div class="field">
+                  <label for="f-previous">Önceki Arama Sayısı (<code>previous</code>)</label>
+                  <input type="number" id="f-previous" name="previous" min="0" max="7" value="2" />
+                </div>
+
+                <div class="field">
+                  <label for="f-pdays">Önceki Temastan Geçen Gün (<code>pdays</code>)</label>
+                  <input type="number" id="f-pdays" name="pdays" min="0" max="30" value="6" placeholder="Medyan (6)" />
+                </div>
+
+                <div class="field">
+                  <label for="f-emp-var">İstihdam Değişim Oranı (<code>emp.var.rate</code>)</label>
+                  <input type="number" id="f-emp-var" name="emp.var.rate" min="-3.4" max="1.4" step="0.1" value="-1.8" />
+                </div>
+
+                <div class="field">
+                  <label for="f-housing">Konut Kredisi (<code>housing</code>)</label>
+                  <select id="f-housing" name="housing"></select>
+                </div>
+
+                <div class="field">
+                  <label for="f-loan">Bireysel Kredi (<code>loan</code>)</label>
+                  <select id="f-loan" name="loan"></select>
+                </div>
+
+                <div class="field">
+                  <label for="f-default">Kredi Temerrütü (<code>default</code>)</label>
+                  <select id="f-default" name="default"></select>
+                </div>
+              </div>
+            </div>
+          </form>
+
+          <!-- Sağ: Canlı Sonuç ve Karar Yolu -->
+          <aside class="sim-output card" aria-live="polite">
+            <div class="gauge-wrap">
+              <svg class="gauge-svg" viewBox="0 0 180 180" aria-hidden="true">
+                <circle class="gauge-track" cx="90" cy="90" r="74"></circle>
+                <circle id="gauge-fill" class="gauge-fill" cx="90" cy="90" r="74"></circle>
+              </svg>
+              <div class="gauge-center">
+                <span class="gauge-caption">Abonelik Olasılığı</span>
+                <strong id="pred-proba" class="mono">--%</strong>
+              </div>
+            </div>
+
+            <div id="pred-verdict" class="verdict-banner">
+              <strong id="pred-label">Hesaplanıyor...</strong>
+              <p id="pred-advice"></p>
+            </div>
+
+            <div class="leaf-stats">
+              <div>
+                <span>Yaprak Düğüm</span>
+                <strong id="leaf-id" class="mono">#--</strong>
+              </div>
+              <div>
+                <span>Eğitim Örneği</span>
+                <strong id="leaf-samples" class="mono">--</strong>
+              </div>
+              <div>
+                <span>Entropi</span>
+                <strong id="leaf-entropy" class="mono">--</strong>
+              </div>
+            </div>
+
+            <div class="path-section">
+              <h4>Adım Adım Karar Yolu (Decision Path)</h4>
+              <ol id="decision-path-list" class="decision-path"></ol>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Alt Bilgi -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <strong>Karar Ağacı Sınıflandırma Projesi</strong>
+        <p class="muted">
+          Veri Kaynağı: UCI Machine Learning Repository — Bank Marketing Dataset (Moro, Cortez &amp; Rita, 2014).
+          Eğitim ve akademik sunum amaçlı hazırlanmıştır.
+        </p>
+      </div>
+      <div class="footer-links">
+        <a href="README.md">README.md</a>
+        <a href="decision_tree_project.ipynb">Jupyter Notebook</a>
+        <a href="decision_tree_project.py">Python Script</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Grafik Lightbox Dialog (Native HTML <dialog>) -->
+  <dialog id="lightbox-dialog" class="lightbox-dialog" aria-labelledby="lightbox-title">
+    <div class="lightbox-surface">
+      <div class="lightbox-header">
+        <h3 id="lightbox-title"></h3>
+        <button type="button" id="lightbox-close" class="icon-btn" aria-label="Kapat">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <path d="M18 6 6 18M6 6l12 12"></path>
+          </svg>
+        </button>
+      </div>
+      <div class="lightbox-body">
+        <img id="lightbox-img" src="" alt="" />
+        <p id="lightbox-caption"></p>
+      </div>
+    </div>
+  </dialog>
+
+  <script src="assets/model_data.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
