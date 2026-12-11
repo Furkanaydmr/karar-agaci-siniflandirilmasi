@@ -1,6 +1,6 @@
 # Banka Pazarlama Kampanyası Başarı Tahmini — Karar Ağacı Sınıflandırma (Decision Tree Classification)
 
-> 🌐 **Canlı Web Sitesi & Karar Ağacı Simülatörü:** [https://kanade-stack.github.io/karar-agaci-siniflandirilmasi/](https://kanade-stack.github.io/karar-agaci-siniflandirilmasi/)
+> 🌐 **Canlı Web Sitesi & Karar Ağacı Simülatörü:** [https://Furkanaydmr.github.io/karar-agaci-siniflandirilmasi/](https://Furkanaydmr.github.io/karar-agaci-siniflandirilmasi/)
 
 Bu proje, **UCI Machine Learning Repository** üzerinde yayınlanan gerçek dünya **Bank Marketing (`bank-additional-full.csv`)** veri setini kullanarak, bir bankanın telefonla doğrudan pazarlama kampanyasında müşterinin **vadeli mevduat hesabına abone olup olmayacağını (`yes` / `no`)** tahmin eden uçtan uca bir **Karar Ağacı Sınıflandırma (`DecisionTreeClassifier`)** uygulamasıdır.
 
