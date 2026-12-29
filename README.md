@@ -4,6 +4,8 @@
 
 Bu proje, **UCI Machine Learning Repository** üzerinde yayınlanan gerçek dünya **Bank Marketing (`bank-additional-full.csv`)** veri setini kullanarak, bir bankanın telefonla doğrudan pazarlama kampanyasında müşterinin **vadeli mevduat hesabına abone olup olmayacağını (`yes` / `no`)** tahmin eden uçtan uca bir **Karar Ağacı Sınıflandırma (`DecisionTreeClassifier`)** uygulamasıdır.
 
+> Bu proje Dicle Üniversitesi Ergani MYO 2026-2027 Güz Dönemi Makine Öğrenmesi dersi kapsamında gerçekleştirilmiştir.
+
 ## İçindekiler
 
 - [Proje Amacı](#proje-amacı)
